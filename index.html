@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="以真实录音为输入，在浏览器逐列解码旅行者金唱片的 116 幅图像。">
+  <title>Golden Record Decoder · 金唱片解码台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a href="#top" class="brand"><span class="brand-disc" aria-hidden="true"></span><span>旅行者金唱片<small>GOLDEN RECORD DECODER</small></span></a>
+      <nav aria-label="主导航"><a class="nav-active" href="#decoder">解码台</a><a href="#method">解码原理</a><a href="#sources">资料来源</a></nav>
+      <span class="mission">VOYAGER <span>1 / 2</span></span>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero shell" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> 1977 / 星际唱片图像档案</p>
+        <h1 id="title">旅行者<span>金唱片</span><br>图像解码台</h1>
+        <p class="intro">把声音还原成图像。在数字化录音中找到同步脉冲，看地球的影像沿着 512 条扫描线逐列显现。</p>
+        <a class="primary hero-action" href="#decoder"><span class="play-icon" aria-hidden="true"></span>进入解码台</a>
+      </div>
+      <figure class="record-art">
+        <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div><div class="orbit orbit-ecliptic"></div>
+        <span class="cross cross-upper" aria-hidden="true">+</span><span class="cross cross-lower" aria-hidden="true">+</span><span class="star star-one" aria-hidden="true"></span><span class="star star-two" aria-hidden="true"></span><span class="star star-three" aria-hidden="true"></span>
+        <img src="record.webp" alt="旅行者金唱片正面，带有金色唱纹和地球之声标签" width="920" height="904" fetchpriority="high">
+        <figcaption><a href="https://science.nasa.gov/image-detail/voyager-gold-record-front/" target="_blank" rel="noopener noreferrer">唱片正面 <span>／</span> NASA/JPL-Caltech</a></figcaption>
+      </figure>
+    </section>
+
+    <section id="decoder" class="workspace" aria-labelledby="decoder-title">
+      <div class="shell">
+        <div class="section-head"><h2 id="decoder-title">图像解码台</h2><div class="section-spec"><span>116 幅图像</span><span>每帧 512 列</span><span>模拟信号</span></div></div>
+        <div class="console">
+          <aside class="catalog" aria-label="图像目录">
+            <div class="catalog-head"><h3>图像目录</h3><span id="result-count" class="count">116</span></div>
+            <div class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="搜索图像" placeholder="搜索编号或图像名称"></div>
+            <div class="filters" aria-label="筛选图像">
+              <button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="color" aria-pressed="false">彩色编码</button><button type="button" data-filter="mono" aria-pressed="false">单色编码</button>
+            </div>
+            <ol id="catalog-list" class="catalog-list"></ol>
+            <p id="empty" class="empty" hidden>没有找到匹配的图像。</p>
+          </aside>
+
+          <div class="instrument">
+            <div class="instrument-head">
+              <div><p class="frame-meta" id="frame-meta">图像 001 · 单色编码 · 左声道</p><h3 id="frame-title">校准圆</h3><p id="frame-english" class="frame-english" lang="en">Calibration circle</p></div>
+              <div class="controls">
+                <label class="speed"><span class="sr-only">解码速度</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+                <button id="reset" class="icon-button" type="button" aria-label="重置解码" title="重置解码"><span aria-hidden="true">↻</span></button>
+                <button id="play" class="primary" type="button"><span id="play-glyph" class="play-icon" aria-hidden="true"></span><span id="play-label">开始解码</span></button>
+              </div>
+            </div>
+
+            <div class="wave-panel">
+              <div class="panel-head"><h4><span class="wave-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>信号波形</h4><span class="wave-caption" id="wave-caption">单列放大</span></div>
+              <div class="scope">
+                <div class="axis-y" aria-hidden="true"><span>+1.0</span><span>0.0</span><span>−1.0</span></div>
+                <div class="scope-plots"><canvas id="waveform" width="1000" height="180" aria-label="来自数字化录音的当前扫描列波形"></canvas><div class="axis-x" aria-hidden="true"><span>0 ms</span><span>2 ms</span><span>4 ms</span><span>6 ms</span><span>8 ms</span></div></div>
+              </div>
+              <div class="progress-row"><label for="seek">扫描进度</label><input id="seek" type="range" min="0" max="512" value="0" disabled><output id="scan-count" for="seek">000 / 512</output></div>
+            </div>
+
+            <p id="feedback" class="feedback" role="status" hidden></p>
+            <div class="comparison">
+              <div class="image-panel">
+                <div class="panel-head"><h4>解码图像</h4><span class="wave-caption">黑白输出</span></div>
+                <div class="image-bed" id="decode-bed">
+                  <canvas id="raster" width="512" height="384" role="img" aria-label="从波形还原的栅格图像"></canvas>
+                  <div id="raster-placeholder" class="placeholder"><span class="scan-icon" aria-hidden="true"></span><span>等待扫描</span></div>
+                </div>
+                <div class="image-foot"><span id="decode-stage">等待解码</span><button id="rotate" class="text-button" type="button" disabled>旋转 90°</button><button id="save" class="text-button" type="button" disabled>保存 PNG</button></div>
+              </div>
+              <div class="image-panel">
+                <div class="panel-head"><h4>档案原图</h4><span id="reference-kind" class="wave-caption">档案对照</span></div>
+                <div class="image-bed reference-bed">
+                  <img id="reference-image" alt="" hidden>
+                  <div id="reference-placeholder" class="placeholder"><span class="picture-icon" aria-hidden="true"></span><span id="reference-message">解码完成后查看</span></div>
+                </div>
+                <div class="image-foot"><span id="reference-credit"></span><a id="reference-link" class="text-button" target="_blank" rel="noopener noreferrer" hidden>打开档案图</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain shell" id="method" aria-labelledby="method-title">
+      <p class="eyebrow"><span></span> 读取金唱片</p>
+      <h2 id="method-title">一条声音，怎样变成一幅图？</h2>
+      <div class="explain-grid">
+        <article><h3>找到同步脉冲</h3><p>唱片封套刻着读取说明。波形两侧的阴影标出同步和消隐区，中间是图像信号。拖动进度条可放大查看任意一列。</p></article>
+        <article><h3>由振幅得到亮度</h3><p>浏览器读取数字化录音，把两次同步之间的振幅映射成一列像素。512 列按顺序拼接，第一幅的校准圆可用来检查图像比例。</p></article>
+        <article><h3>从三帧得到灰度</h3><p>彩色编码项目包含红、绿、蓝三帧。解码台按亮度权重把三帧合成一幅黑白图，右侧的档案图保留来源中的色彩。</p></article>
+      </div>
+    </section>
+  </main>
+  <footer id="sources" class="sources">
+    <div class="shell source-inner"><div><h2>资料来源</h2><p>档案原图采用公开的数字翻版，保留来源的色彩和标注。解码图来自数字化录音，可能留有条纹和亮度漂移。</p></div><div class="source-links"><a href="https://science.nasa.gov/mission/voyager/golden-record-cover/" target="_blank" rel="noopener noreferrer">NASA · 唱片封套与读取说明</a><a href="https://science.nasa.gov/mission/voyager/golden-record-contents/images/" target="_blank" rel="noopener noreferrer">NASA · 图像目录</a><a href="https://archive.org/details/voyager.decode" target="_blank" rel="noopener noreferrer">Internet Archive · 数字化录音</a><a href="https://goldenrecord.org/images/" target="_blank" rel="noopener noreferrer">GoldenRecord.org · 档案原图</a><a href="https://github.com/gourneau/golden-record-images" target="_blank" rel="noopener noreferrer">Ron Barry / gourneau · 帧索引与录音切片</a></div></div>
+  </footer>
+</body>
+</html>
