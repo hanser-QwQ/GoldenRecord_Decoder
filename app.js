@@ -6,9 +6,9 @@ const pad = (value) => String(value).padStart(3, "0");
 const sourcePath = "https://raw.githubusercontent.com/gourneau/golden-record-images/69a205eaa46eb48a910ba461dba3408a33af7255/web/public/data/frames/";
 const referencePath = "https://goldenrecord.org/png/";
 const channelNames = ["红", "绿", "蓝"];
-const weights = [0.2126, 0.7152, 0.0722];
 const cache = new Map();
 const canvas = $("raster");
+const decodeMode = $("decode-mode") ?? document.querySelector(".comparison .image-panel .wave-caption");
 const raster = canvas.getContext("2d");
 const backing = document.createElement("canvas");
 backing.width = WIDTH;
@@ -162,6 +162,7 @@ async function selectItem(item, keepFocus = false) {
   $("frame-meta").textContent = "图像 " + pad(item.n) + " · " + (item.frames.length === 3 ? "三帧彩色编码" : "单帧编码") + " · " + stereo;
   $("frame-title").textContent = item.zh;
   $("frame-english").textContent = item.title;
+  canvas.setAttribute("aria-label", item.zh + "的解码图像");
   $("reference-kind").textContent = item.original === "color" ? "彩色档案" : "黑白档案";
   $("seek").max = frameLength();
   $("seek").value = 0;
@@ -229,18 +230,16 @@ function drawRaster(phase, count) {
     displayed = 0;
     currentPhase = phase;
   }
+  const compositing = phase === 2;
   for (let x = displayed; x < count; x++) {
-    const columns = sources.slice(0, phase + 1).map((source) => decodeColumn(source, x));
-    const weight = weights.slice(0, columns.length).reduce((sum, value) => sum + value, 0);
+    const activeColumn = decodeColumn(sources[phase], x);
+    const red = compositing ? decodeColumn(sources[0], x) : activeColumn;
+    const green = compositing ? decodeColumn(sources[1], x) : activeColumn;
     for (let y = 0; y < HEIGHT; y++) {
-      let gray = columns[0][y];
-      if (columns.length > 1) {
-        gray = columns.reduce((sum, col, index) => sum + col[y] * weights[index], 0) / weight;
-      }
       const pixel = y * 4;
-      strip.data[pixel] = gray;
-      strip.data[pixel + 1] = gray;
-      strip.data[pixel + 2] = gray;
+      strip.data[pixel] = red[y];
+      strip.data[pixel + 1] = green[y];
+      strip.data[pixel + 2] = activeColumn[y];
       strip.data[pixel + 3] = 255;
     }
     paint.putImageData(strip, x, 0);
@@ -273,6 +272,7 @@ function drawState() {
   const count = phase < 0 ? 0 : position - phase * WIDTH;
   const frame = sources[phase];
   const complete = position === total;
+  const hasColor = selected.frames.length === 3;
   const currentColumn = Math.max(0, count - 1);
   drawScope(frame, currentColumn);
   drawRaster(phase, count);
@@ -282,7 +282,9 @@ function drawState() {
   $("wave-caption").textContent = frame
     ? (sources.length === 3 ? channelNames[phase] + "通道 · " : "") + "第 " + pad(currentColumn + 1) + " 列 · 归一化振幅"
     : "单列放大";
-  $("decode-stage").textContent = complete ? "解码完成" : status === "loading" ? "读取录音" :
+  decodeMode.textContent = !hasColor ? "灰度输出" :
+    position > 0 && phase < 2 ? channelNames[phase] + "色分色 · 灰度预览" : "RGB 彩色输出";
+  $("decode-stage").textContent = complete ? (hasColor ? "彩色解码完成" : "解码完成") : status === "loading" ? "读取录音" :
     status === "error" ? "等待重试" : position === 0 ? "等待解码" :
     (running ? "正在扫描" : "扫描暂停") + (sources.length === 3 ? " · " + channelNames[phase] + "通道" : "");
   $("raster-placeholder").hidden = position > 0;

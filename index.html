@@ -7,7 +7,7 @@
   <meta name="description" content="以真实录音为输入，在浏览器逐列解码旅行者金唱片的 116 幅图像。">
   <title>Golden Record Decoder · 金唱片解码台</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=rgb"></script>
 </head>
 <body>
   <header class="masthead">
@@ -69,7 +69,7 @@
             <p id="feedback" class="feedback" role="status" hidden></p>
             <div class="comparison">
               <div class="image-panel">
-                <div class="panel-head"><h4>解码图像</h4><span class="wave-caption">黑白输出</span></div>
+                <div class="panel-head"><h4>解码图像</h4><span id="decode-mode" class="wave-caption">灰度输出</span></div>
                 <div class="image-bed" id="decode-bed">
                   <canvas id="raster" width="512" height="384" role="img" aria-label="从波形还原的栅格图像"></canvas>
                   <div id="raster-placeholder" class="placeholder"><span class="scan-icon" aria-hidden="true"></span><span>等待扫描</span></div>
@@ -96,7 +96,7 @@
       <div class="explain-grid">
         <article><h3>找到同步脉冲</h3><p>唱片封套刻着读取说明。波形两侧的阴影标出同步和消隐区，中间是图像信号。拖动进度条可放大查看任意一列。</p></article>
         <article><h3>由振幅得到亮度</h3><p>浏览器读取数字化录音，把两次同步之间的振幅映射成一列像素。512 列按顺序拼接，第一幅的校准圆可用来检查图像比例。</p></article>
-        <article><h3>从三帧得到灰度</h3><p>彩色编码项目包含红、绿、蓝三帧。解码台按亮度权重把三帧合成一幅黑白图，右侧的档案图保留来源中的色彩。</p></article>
+        <article><h3>把三张分色帧合成彩色图</h3><p>彩色条目有红、绿、蓝三帧录音。前两帧显示分色灰度，读取第三帧时，解码台逐列把三帧的像素合成 RGB。单帧条目以灰度显示。</p></article>
       </div>
     </section>
   </main>
