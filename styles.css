@@ -108,6 +108,13 @@ h1 span { color:var(--gold) }
 .progress-row input { width:100%; accent-color:var(--orange); cursor:pointer; margin:0 }
 .progress-row input:disabled { opacity:.5; cursor:default }
 .progress-row output { font:.81rem var(--mono); color:var(--gold); min-width:82px; text-align:right }
+.recording-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; min-height:42px; padding:6px 11px; border-top:1px solid #3b3025; font-size:.84rem; color:#d5c1a9 }
+.recording-controls input { width:clamp(70px,15vw,124px); margin:0; accent-color:var(--orange); cursor:pointer }
+.recording-controls output { color:var(--gold); font:.79rem var(--mono); min-width:4ch; text-align:right }
+.recording-controls button { min-height:30px; border:1px solid #584632; border-radius:5px; padding:2px 9px; background:#211a13; color:#e3cab0; font-size:.81rem }
+.recording-controls button:hover { border-color:#a97948 }
+.recording-controls button[aria-pressed=true] { border-color:#9f6d3c; background:#39291c; color:#f0c486 }
+#recording-status { color:var(--muted); font-size:.77rem }
 .feedback { margin-top:10px; color:#f5c996; font-size:.875rem }
 .comparison { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px }
 .image-bed { position:relative; width:100%; aspect-ratio:1.54; display:grid; place-items:center; background:repeating-linear-gradient(#0000 0 5px,#ffffff05 5px 6px),radial-gradient(ellipse at 50% 45%,#1e1914,#0f0d0a 80%); overflow:hidden; container-type:size }

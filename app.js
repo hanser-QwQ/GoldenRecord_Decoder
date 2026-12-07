@@ -1,14 +1,19 @@
 import { catalog, recording } from "./catalog.js";
 import { decodeColumn, HEIGHT, PICTURE_START, PICTURE_END, prepareSignal, SAMPLE_RATE, WIDTH } from "./signal.js";
+import { columnAtSample, makeAudioBuffer, makeTrack, sampleAtColumn } from "./recording.js";
 
 const $ = (id) => document.getElementById(id);
 const pad = (value) => String(value).padStart(3, "0");
 const sourcePath = "https://raw.githubusercontent.com/gourneau/golden-record-images/69a205eaa46eb48a910ba461dba3408a33af7255/web/public/data/frames/";
 const referencePath = "https://goldenrecord.org/png/";
 const channelNames = ["红", "绿", "蓝"];
+const MAX_RECORDING_GAIN = 0.18;
 const cache = new Map();
 const canvas = $("raster");
 const decodeMode = $("decode-mode") ?? document.querySelector(".comparison .image-panel .wave-caption");
+const recordingVolume = $("recording-volume");
+const recordingMute = $("recording-mute");
+const recordingStatus = $("recording-status");
 const raster = canvas.getContext("2d");
 const backing = document.createElement("canvas");
 backing.width = WIDTH;
@@ -16,7 +21,14 @@ backing.height = HEIGHT;
 const paint = backing.getContext("2d");
 const strip = paint.createImageData(1, HEIGHT);
 
-let audio;
+let decodeAudio;
+let playbackContext;
+let playbackGain;
+let playbackBuffer;
+let playbackSource;
+let track;
+let muted = false;
+let soundUnavailable = false;
 let selected;
 let sources = [];
 let position = 0;
@@ -79,8 +91,8 @@ async function readRecording(id, signal) {
     try {
       const response = await fetch(url, { signal });
       if (!response.ok) throw new Error("HTTP " + response.status);
-      audio ??= new OfflineAudioContext(1, 1, SAMPLE_RATE);
-      const decoded = await audio.decodeAudioData(await response.arrayBuffer());
+      decodeAudio ??= new OfflineAudioContext(1, 1, SAMPLE_RATE);
+      const decoded = await decodeAudio.decodeAudioData(await response.arrayBuffer());
       signal.throwIfAborted();
       const frame = prepareSignal(decoded.getChannelData(0), recording[id]);
       cache.set(id, frame);
@@ -156,6 +168,8 @@ async function selectItem(item, keepFocus = false) {
   displayed = 0;
   currentPhase = -1;
   sources = [];
+  track = null;
+  playbackBuffer = null;
   rotation = item.rotation;
   paint.clearRect(0, 0, WIDTH, HEIGHT);
   const stereo = [...new Set(item.frames.map((id) => id[0]))].map((side) => side === "L" ? "左声道" : "右声道").join(" + ");
@@ -175,6 +189,7 @@ async function selectItem(item, keepFocus = false) {
     const loaded = await Promise.all(item.frames.map((id) => readRecording(id, active.signal)));
     if (request !== active) return;
     sources = loaded;
+    track = makeTrack(loaded);
     status = "ready";
     if (pendingPlay) start();
     else drawState();
@@ -293,13 +308,91 @@ function drawState() {
   updateControls();
 }
 
+function volumeGain() {
+  return muted ? 0 : MAX_RECORDING_GAIN * Number(recordingVolume.value) / 100;
+}
+
+function updateRecordingControls() {
+  if (!recordingVolume) return;
+  $("recording-level").value = recordingVolume.value + "%";
+  recordingMute.setAttribute("aria-pressed", String(muted));
+  const message = soundUnavailable ? "录音播放不可用" : muted || Number(recordingVolume.value) === 0 ? "已静音" :
+    playbackSource ? "录音播放中" : "";
+  recordingStatus.hidden = !message;
+  recordingStatus.textContent = message;
+}
+
+function changeVolume() {
+  if (playbackGain) {
+    const at = playbackContext.currentTime;
+    playbackGain.gain.cancelScheduledValues(at);
+    playbackGain.gain.setTargetAtTime(volumeGain(), at, 0.012);
+  }
+  updateRecordingControls();
+}
+
+function enableRecordingAudio() {
+  if (!recordingVolume) return;
+  try {
+    if (!playbackContext) {
+      playbackContext = new AudioContext();
+      playbackGain = playbackContext.createGain();
+      playbackGain.gain.value = volumeGain();
+      playbackGain.connect(playbackContext.destination);
+    }
+    if (playbackContext.state === "running") return;
+    playbackContext.resume().then(() => {
+      soundUnavailable = false;
+      if (running && clock.audioTime === null) setPlaybackClock(currentSample());
+      else updateRecordingControls();
+    }).catch(() => {
+      soundUnavailable = true;
+      updateRecordingControls();
+    });
+  } catch {
+    soundUnavailable = true;
+    updateRecordingControls();
+  }
+}
+
+function stopRecordingAudio() {
+  if (!playbackSource) return;
+  playbackSource.stop();
+  playbackSource.disconnect();
+  playbackSource = null;
+}
+
+function setPlaybackClock(sample) {
+  stopRecordingAudio();
+  const speed = Number($("speed").value);
+  clock = { sample, speed, at: performance.now(), audioTime: null };
+  if (playbackContext?.state === "running" && sample < track.length) {
+    try {
+      playbackBuffer ??= makeAudioBuffer(playbackContext, track);
+      const source = playbackContext.createBufferSource();
+      source.buffer = playbackBuffer;
+      source.playbackRate.value = speed;
+      source.connect(playbackGain);
+      const at = playbackContext.currentTime;
+      source.start(at, sample / SAMPLE_RATE);
+      playbackSource = source;
+      clock.audioTime = at;
+      soundUnavailable = false;
+    } catch {
+      soundUnavailable = true;
+    }
+  }
+  updateRecordingControls();
+}
+
+function currentSample(now = performance.now()) {
+  const elapsed = clock.audioTime === null ? (now - clock.at) / 1000 : playbackContext.currentTime - clock.audioTime;
+  return clock.sample + Math.max(0, elapsed) * clock.speed * SAMPLE_RATE;
+}
+
 function tick(now) {
   if (!running) return;
-  if (clock === null) clock = { at: now, position };
-  // The sample clock is the recording clock; each frame has 512 scan lines.
-  const phase = Math.min(sources.length - 1, Math.floor(clock.position / WIDTH));
-  const rate = SAMPLE_RATE / sources[phase].period;
-  const next = Math.min(frameLength(), Math.floor(clock.position + (now - clock.at) / 1000 * rate * Number($("speed").value)));
+  const next = columnAtSample(track, currentSample(now));
   if (next !== position) {
     position = next;
     if (next === frameLength()) stop();
@@ -312,7 +405,7 @@ function start() {
   pendingPlay = false;
   if (position >= frameLength()) position = 0;
   running = true;
-  clock = null;
+  setPlaybackClock(sampleAtColumn(track, position));
   drawState();
   animation = requestAnimationFrame(tick);
 }
@@ -321,6 +414,8 @@ function stop() {
   cancelAnimationFrame(animation);
   running = false;
   clock = null;
+  stopRecordingAudio();
+  updateRecordingControls();
 }
 
 $("catalog-list").addEventListener("click", (event) => {
@@ -343,9 +438,13 @@ document.querySelector(".filters").addEventListener("click", (event) => {
 });
 $("play").addEventListener("click", () => {
   if (running) {
+    position = columnAtSample(track, currentSample());
     stop();
     drawState();
-  } else if (status === "ready") {
+    return;
+  }
+  enableRecordingAudio();
+  if (status === "ready") {
     start();
   } else {
     if (status === "error") selectItem(selected);
@@ -354,12 +453,20 @@ $("play").addEventListener("click", () => {
   }
 });
 $("seek").addEventListener("input", () => {
-  clock = null;
   position = Number($("seek").value);
   if (position === frameLength()) stop();
+  else if (running) setPlaybackClock(sampleAtColumn(track, position));
   drawState();
 });
-$("speed").addEventListener("change", () => { clock = null; });
+$("speed").addEventListener("change", () => {
+  if (running) setPlaybackClock(currentSample());
+});
+recordingVolume?.addEventListener("input", changeVolume);
+recordingMute?.addEventListener("click", () => {
+  muted = !muted;
+  if (running && !muted) enableRecordingAudio();
+  changeVolume();
+});
 $("reset").addEventListener("click", () => {
   stop();
   pendingPlay = false;

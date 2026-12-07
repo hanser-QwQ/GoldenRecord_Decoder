@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#10100e">
   <meta name="description" content="以真实录音为输入，在浏览器逐列解码旅行者金唱片的 116 幅图像。">
   <title>Golden Record Decoder · 金唱片解码台</title>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js?v=rgb"></script>
+  <link rel="stylesheet" href="styles.css?v=audio">
+  <script type="module" src="app.js?v=audio"></script>
 </head>
 <body>
   <header class="masthead">
@@ -64,6 +64,10 @@
                 <div class="scope-plots"><canvas id="waveform" width="1000" height="180" aria-label="来自数字化录音的当前扫描列波形"></canvas><div class="axis-x" aria-hidden="true"><span>0 ms</span><span>2 ms</span><span>4 ms</span><span>6 ms</span><span>8 ms</span></div></div>
               </div>
               <div class="progress-row"><label for="seek">扫描进度</label><input id="seek" type="range" min="0" max="512" value="0" disabled><output id="scan-count" for="seek">000 / 512</output></div>
+              <div class="recording-controls" role="group" aria-label="录音播放控制">
+                <label for="recording-volume">录音音量</label><input id="recording-volume" type="range" min="0" max="100" step="5" value="30"><output id="recording-level" for="recording-volume" aria-live="off">30%</output>
+                <button id="recording-mute" type="button" aria-pressed="false">静音</button><span id="recording-status" role="status" hidden></span>
+              </div>
             </div>
 
             <p id="feedback" class="feedback" role="status" hidden></p>
