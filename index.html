@@ -7,14 +7,15 @@
   <meta name="description" content="以真实录音为输入，在浏览器逐列解码旅行者金唱片的 116 幅图像。">
   <title>Golden Record Decoder · 金唱片解码台</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="styles.css?v=audio">
-  <script type="module" src="app.js?v=audio"></script>
+  <link rel="stylesheet" href="styles.css?v=speech">
+  <script type="module" src="app.js?v=speech"></script>
+  <script type="module" src="speech.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="mast-inner">
       <a href="#top" class="brand"><span class="brand-disc" aria-hidden="true"></span><span>旅行者金唱片<small>GOLDEN RECORD DECODER</small></span></a>
-      <nav aria-label="主导航"><a class="nav-active" href="#decoder">解码台</a><a href="#method">解码原理</a><a href="#sources">资料来源</a></nav>
+      <nav aria-label="主导航"><a class="nav-active" href="#decoder">解码台</a><a href="#speech">语音档案</a><a href="#method">解码原理</a><a href="#sources">资料来源</a></nav>
       <span class="mission">VOYAGER <span>1 / 2</span></span>
     </div>
   </header>
@@ -95,6 +96,40 @@
       </div>
     </section>
 
+    <section id="speech" class="speech-section shell" aria-labelledby="speech-heading">
+      <div class="section-head"><h2 id="speech-heading">语音档案</h2><p>55 种语言的问候与联合国开场致辞</p></div>
+      <div class="speech-console">
+        <aside class="catalog speech-catalog" aria-label="录音目录">
+          <div class="catalog-head"><h3>录音目录</h3><span id="speech-count" class="count">56</span></div>
+          <div class="search"><span class="search-icon" aria-hidden="true"></span><input id="speech-search" type="search" aria-label="搜索录音" placeholder="搜索语言或致辞"></div>
+          <div id="speech-filters" class="filters" aria-label="录音类别">
+            <button type="button" data-speech-filter="all" aria-pressed="true">全部</button><button type="button" data-speech-filter="greeting" aria-pressed="false">多语问候</button><button type="button" data-speech-filter="address" aria-pressed="false">联合国致辞</button>
+          </div>
+          <ul id="speech-list" class="catalog-list speech-list"></ul>
+          <p id="speech-empty" class="empty" hidden>没有找到匹配的录音。</p>
+        </aside>
+        <div class="speech-player" role="group" aria-label="语音播放器">
+          <div class="speech-now-playing">
+            <img class="speech-disc" src="record.webp" alt="" width="80" height="80" loading="lazy">
+            <div><p id="speech-category" class="frame-meta">联合国致辞</p><h3 id="speech-title">库尔特·瓦尔德海姆开场致辞</h3><p id="speech-subtitle" class="frame-english">联合国秘书长 · 英语</p></div>
+          </div>
+          <audio id="speech-audio" preload="metadata"></audio>
+          <div class="speech-actions">
+            <button id="speech-play" class="primary" type="button" disabled><span id="speech-play-icon" class="play-icon" aria-hidden="true"></span><span id="speech-play-label">播放录音</span></button>
+            <a id="speech-source" class="text-button" href="https://www.un.org/ungifts/golden-record-sounds-earth" target="_blank" rel="noopener noreferrer">查看档案来源</a>
+          </div>
+          <div class="speech-position">
+            <output id="speech-current" for="speech-seek" aria-live="off">0:00</output><input id="speech-seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="语音播放位置" disabled><output id="speech-duration" aria-live="off">–:––</output>
+          </div>
+          <div class="recording-controls speech-volume" role="group" aria-label="语音音量控制">
+            <label for="speech-volume">语音音量</label><input id="speech-volume" type="range" min="0" max="100" step="5" value="30"><output id="speech-level" for="speech-volume" aria-live="off">30%</output>
+            <button id="speech-mute" type="button" aria-pressed="false">静音</button>
+          </div>
+          <p id="speech-status" class="feedback" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
     <section class="explain shell" id="method" aria-labelledby="method-title">
       <p class="eyebrow"><span></span> 读取金唱片</p>
       <h2 id="method-title">一条声音，怎样变成一幅图？</h2>
@@ -106,7 +141,7 @@
     </section>
   </main>
   <footer id="sources" class="sources">
-    <div class="shell source-inner"><div><h2>资料来源</h2><p>档案原图采用公开的数字翻版，保留来源的色彩和标注。解码图来自数字化录音，可能留有条纹和亮度漂移。</p></div><div class="source-links"><a href="https://science.nasa.gov/mission/voyager/golden-record-cover/" target="_blank" rel="noopener noreferrer">NASA · 唱片封套与读取说明</a><a href="https://science.nasa.gov/mission/voyager/golden-record-contents/images/" target="_blank" rel="noopener noreferrer">NASA · 图像目录</a><a href="https://archive.org/details/voyager.decode" target="_blank" rel="noopener noreferrer">Internet Archive · 数字化录音</a><a href="https://goldenrecord.org/images/" target="_blank" rel="noopener noreferrer">GoldenRecord.org · 档案原图</a><a href="https://github.com/gourneau/golden-record-images" target="_blank" rel="noopener noreferrer">Ron Barry / gourneau · 帧索引与录音切片</a></div></div>
+    <div class="shell source-inner"><div><h2>资料来源</h2><p>档案原图采用公开的数字翻版，保留来源的色彩和标注。解码图来自数字化录音，可能留有条纹和亮度漂移。</p></div><div class="source-links"><a href="https://science.nasa.gov/mission/voyager/golden-record-cover/" target="_blank" rel="noopener noreferrer">NASA · 唱片封套与读取说明</a><a href="https://science.nasa.gov/mission/voyager/golden-record-contents/images/" target="_blank" rel="noopener noreferrer">NASA · 图像目录</a><a href="https://archive.org/details/voyager.decode" target="_blank" rel="noopener noreferrer">Internet Archive · 数字化录音</a><a href="https://goldenrecord.org/images/" target="_blank" rel="noopener noreferrer">GoldenRecord.org · 档案原图</a><a href="https://github.com/gourneau/golden-record-images" target="_blank" rel="noopener noreferrer">Ron Barry / gourneau · 帧索引与录音切片</a><a href="audio/SOURCES.txt" target="_blank" rel="noopener">NASA/JPL 与联合国 · 语音资料</a></div></div>
   </footer>
 </body>
 </html>

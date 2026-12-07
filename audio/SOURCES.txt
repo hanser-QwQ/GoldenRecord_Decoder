@@ -1,0 +1,11 @@
+Voyager Golden Record spoken audio
+
+The 55 language greetings were published by NASA/JPL.
+Catalog: https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/
+AAC copies from the retired NASA/JPL audio archive, preserved by Joshua Gourneau:
+https://github.com/gourneau/golden-record/tree/275f6bb2d082bca310253fcabbfa45816de036bc/vendor/audio/greetings
+
+The 1977 opening greeting is spoken in English by UN Secretary-General Kurt Waldheim.
+UN record: https://www.un.org/ungifts/golden-record-sounds-earth
+MP3 transcode of the file credited to NASA and marked public domain on Wikimedia Commons:
+https://commons.wikimedia.org/wiki/File:The_Voyager_Interstellar_Record_-_131_Greetings_From_The_Secretary_General_Of_The_UN_Kurt_Waldh_(1).ogg

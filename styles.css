@@ -116,6 +116,25 @@ h1 span { color:var(--gold) }
 .recording-controls button[aria-pressed=true] { border-color:#9f6d3c; background:#39291c; color:#f0c486 }
 #recording-status { color:var(--muted); font-size:.77rem }
 .feedback { margin-top:10px; color:#f5c996; font-size:.875rem }
+.speech-section { padding:45px 0 0 }
+.speech-section .section-head p { color:var(--muted); font-size:.875rem }
+.speech-console { display:grid; grid-template-columns:minmax(241px,285px) 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+.speech-list { max-height:247px }
+.speech-list button { grid-template-columns:minmax(0,1fr) auto; gap:8px }
+.speech-list small { color:var(--quiet); font-size:.75rem; white-space:nowrap }
+.speech-list button[aria-current=true] small { color:var(--gold) }
+.speech-player { min-width:0; align-content:start; padding:clamp(16px,3vw,33px); background:radial-gradient(ellipse at 12% 0,#322317,transparent 66%),#16130f }
+.speech-now-playing { display:flex; align-items:center; gap:16px; min-height:72px; margin-bottom:22px }
+.speech-now-playing h3 { font-size:clamp(1.15rem,2.3vw,1.63rem); line-height:1.25 }
+.speech-disc { display:block; width:clamp(49px,7vw,80px); height:auto; border-radius:50%; border:1px solid #a77c4166; box-shadow:0 3px 10px #0007; flex:none }
+.speech-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 15px }
+.speech-position { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin:13px 0 10px; min-height:34px }
+.speech-position input { width:100%; min-width:0; margin:0; accent-color:var(--orange); cursor:pointer }
+.speech-position input:disabled { opacity:.5; cursor:default }
+.speech-position output { min-width:4ch; color:#dbc1a0; font:.82rem var(--mono) }
+.speech-position output:last-child { text-align:right }
+.speech-volume { padding-inline:0 }
+.speech-section + .explain { margin-top:40px; border-top:1px solid var(--line) }
 .comparison { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px }
 .image-bed { position:relative; width:100%; aspect-ratio:1.54; display:grid; place-items:center; background:repeating-linear-gradient(#0000 0 5px,#ffffff05 5px 6px),radial-gradient(ellipse at 50% 45%,#1e1914,#0f0d0a 80%); overflow:hidden; container-type:size }
 .reference-bed { background:radial-gradient(ellipse at 50% 45%,#211b14,#100e0b 85%) }
@@ -166,6 +185,11 @@ h1 span { color:var(--gold) }
   .workspace { padding:22px 0 25px }
   .section-head { margin-bottom:12px; flex-wrap:wrap; gap:6px }
   .section-spec { font-size:.73rem }.section-spec span+span::before { padding:0 7px }
+  .speech-section { padding-top:31px }
+  .speech-console { grid-template-columns:1fr }
+  .speech-list { max-height:165px }
+  .speech-now-playing { margin-bottom:14px }
+  .speech-section + .explain { margin-top:29px }
   .console { display:block }
   .catalog { border-right:0; border-bottom:1px solid var(--line); padding:13px 11px }
   .catalog-list { max-height:158px }
@@ -180,8 +204,14 @@ h1 span { color:var(--gold) }
   .explain { padding:35px 0 }
   .explain-grid,.source-inner { grid-template-columns:1fr; gap:15px }
 }
+@media(max-width:550px) {
+  .mast-inner { grid-template-columns:1fr; gap:0; padding-top:11px }
+  .masthead nav { gap:18px; overflow-x:auto }
+  .masthead nav a { flex:none; padding:10px 0 }
+  .nav-active::after { bottom:0 }
+}
 @media(max-width:375px) {
-  .masthead nav { gap:8px }.brand small { display:none }
+  .masthead nav { gap:13px }
   .controls { margin-left:0 }
   .progress-row { gap:5px }
 }

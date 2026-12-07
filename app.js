@@ -14,6 +14,7 @@ const decodeMode = $("decode-mode") ?? document.querySelector(".comparison .imag
 const recordingVolume = $("recording-volume");
 const recordingMute = $("recording-mute");
 const recordingStatus = $("recording-status");
+const speechAudio = $("speech-audio");
 const raster = canvas.getContext("2d");
 const backing = document.createElement("canvas");
 backing.width = WIDTH;
@@ -402,6 +403,7 @@ function tick(now) {
 }
 
 function start() {
+  speechAudio?.pause();
   pendingPlay = false;
   if (position >= frameLength()) position = 0;
   running = true;
@@ -417,6 +419,20 @@ function stop() {
   stopRecordingAudio();
   updateRecordingControls();
 }
+
+function pauseScan() {
+  position = columnAtSample(track, currentSample());
+  stop();
+  drawState();
+}
+
+speechAudio?.addEventListener("play", () => {
+  if (running) pauseScan();
+  else if (pendingPlay) {
+    pendingPlay = false;
+    updateControls();
+  }
+});
 
 $("catalog-list").addEventListener("click", (event) => {
   const id = event.target.closest("button[data-image]")?.dataset.image;
@@ -438,9 +454,7 @@ document.querySelector(".filters").addEventListener("click", (event) => {
 });
 $("play").addEventListener("click", () => {
   if (running) {
-    position = columnAtSample(track, currentSample());
-    stop();
-    drawState();
+    pauseScan();
     return;
   }
   enableRecordingAudio();
